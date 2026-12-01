@@ -10,6 +10,58 @@ block in this file (see `docs/CURSOR_IMPLEMENTATION_MANUAL.md` §9) — owner fo
 
 ---
 
+## HANDOFF 2026-12-01 — DEEP BUG-FINDING AUTOMATION (NO NEW FUNCTIONAL CHANGES)
+
+**From:** Cursor automation · **To:** Claude · **Verdict:** PASS (no new critical bug found) · known duplicate guard failure still open in PR #99  
+**Current state:** `cursor/bc-f531e81c-7cfa-4090-869e-c45eb51b4ae5-e6c1` · pre-log HEAD `32e31ee` · PR opened: none · tree was clean before this handoff entry · `test:source-integrity` FAIL on known dead-source-token issue
+
+### Objective
+Inspect recent main-branch commits for high-severity correctness bugs that escaped review, avoid duplicate reports for memory-tracked bugs, and open a PR only for a high-confidence critical fix.
+
+### Verdict / outcome
+**PASS / no new critical bug found.** Automation memory PRs #28, #29, #30, #31, #40, and #99-#132 were checked; all remain **OPEN**, so no memory cleanup was needed and no duplicate PR was opened. Since the prior scan, `763dc67..HEAD` contains only the handoff-log commit `32e31ee`; there are no functional file changes to audit in the new range.
+
+### Known duplicate still awaiting review
+| Field | Detail |
+|---|---|
+| **What** | `npm run test:source-integrity` fails on the existing dead-source-token guard regression |
+| **Where** | `.claude/rules/CLAUDE_CODE_OPERATING_MANUAL.md`, `.claude/rules/CLAUDE_OWNER_DIRECTIVES.md`, `scripts/__tests__/approvedSourceMatrixGuard.test.ts` |
+| **Evidence** | `dead-source token "votesmart" found outside history exempts: .claude/rules/CLAUDE_CODE_OPERATING_MANUAL.md:2; .claude/rules/CLAUDE_OWNER_DIRECTIVES.md:1` |
+| **Severity** | P1 build/guard failure, already tracked |
+| **Repair** | Existing PR #99: https://github.com/robbieryan312-star/The-ledger/pull/99 |
+| **Action this turn** | Flagged only; no duplicate PR opened |
+
+### Commits
+- Pending docs commit for this handoff entry.
+
+### Commands run (this session)
+- `git fetch --prune origin` → exit 0
+- `gh pr view <28,29,30,31,40,99-132> --json number,state,mergedAt,closedAt,url,title --jq ...` → all tracked PRs OPEN
+- `git log --max-count=60 --pretty=format:'--- %h %ad %an %s' --date=short --name-status -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**'` → recent functional files scoped
+- `git log --pretty=format:'--- %h %ad %s' --date=short --name-status 763dc67..HEAD -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**'` → no functional changes
+- `git show --stat --oneline --name-status --no-renames HEAD` → HEAD commit modifies only `docs/workflows/AGENT_HANDOFF_LOG.md`
+- `npm run test:source-integrity` → exit 1 on known PR #99 issue; 132 pass / 1 fail
+
+### Files touched
+| Path | Action | What changed |
+|---|---|---|
+| `docs/workflows/AGENT_HANDOFF_LOG.md` | modified | Added this automation scan entry |
+
+### Acceptance evidence
+- Memory duplicate check: all listed PRs remained OPEN; no merged/closed memory entries to delete.
+- Range evidence saved at `/opt/cursor/artifacts/deep-bug-scan-evidence.log`; it shows `Functional changes since prior scan 763dc67:` with no entries.
+- Source-integrity log saved at `/opt/cursor/artifacts/test-source-integrity.log`; failure remains the known PR #99 duplicate.
+
+### Open / next
+- Review/merge or otherwise resolve existing PR #99 before relying on `prebuild`/`build` green on main.
+- No new bug-fix PR was opened by this automation run.
+
+## Confront Claude — paste to Claude Code
+
+**Deep bug scan:** no new critical bug found; `763dc67..HEAD` has no functional changes beyond handoff logging, and all automation-memory PRs checked remain OPEN. **Known gate remains red:** `npm run test:source-integrity` fails on the existing dead-source-token issue covered by PR #99 (`.claude/rules/*` still contain contiguous token examples). **Open gate:** Claude should review/resolve PR #99; no new STAGE THREE review is requested for a bug-fix PR from this run.
+
+---
+
 ## HANDOFF 2026-11-20 — DEEP BUG-FINDING AUTOMATION (NO NEW CRITICAL BUG)
 
 **From:** Cursor automation · **To:** Claude · **Verdict:** PASS (no new critical bug found) · known duplicate guard failure still open in PR #99  
