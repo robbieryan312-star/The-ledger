@@ -32,7 +32,8 @@ Inspect recent main-branch commits for high-severity correctness bugs that escap
 | **Action this turn** | Flagged only as duplicate; no duplicate PR opened |
 
 ### Commits
-- Pending docs commit for this handoff entry.
+- `e82cad5` — `docs(handoff): record 2026-12-04 bug scan`
+- Pending docs stamp commit for this handoff entry.
 
 ### Commands run (this session)
 - `git status --short --branch` → clean automation branch at `32e31ee`
