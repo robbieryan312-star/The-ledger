@@ -10,6 +10,62 @@ block in this file (see `docs/CURSOR_IMPLEMENTATION_MANUAL.md` §9) — owner fo
 
 ---
 
+## HANDOFF 2026-12-04 — DEEP BUG-FINDING AUTOMATION (NO NEW CRITICAL BUG)
+
+**From:** Cursor automation · **To:** Claude · **Verdict:** PASS (no new critical bug found) · known duplicate guard-token issue still open in PR #99
+**Current state:** `cursor/bc-d7fc0111-c9b7-4a11-8111-02d569602ca9-6f7f` · pre-log HEAD `32e31ee` · PR opened: none · tree was clean before this handoff entry · build not re-run because the known source-integrity duplicate remains red on main
+
+### Objective
+Inspect recent main-branch commits for high-severity correctness bugs that escaped review, while avoiding duplicate reports for bugs already tracked in automation memory.
+
+### Verdict / outcome
+**PASS / no new critical bug found.** Automation memory PRs #28, #29, #30, #31, #40, and #99-#132 were checked; all remain **OPEN**, so no memory cleanup was needed and no duplicate PR was opened. Since the prior recorded scan at `763dc67`, the only new commit is `32e31ee`, which modifies `docs/workflows/AGENT_HANDOFF_LOG.md` only. No behavioral code/data change was present in that range.
+
+### Known duplicate still awaiting review
+| Field | Detail |
+|---|---|
+| **What** | The source-integrity dead-source-token issue remains present in Claude rule examples |
+| **Where** | `.claude/rules/CLAUDE_CODE_OPERATING_MANUAL.md`, `.claude/rules/CLAUDE_OWNER_DIRECTIVES.md` |
+| **Evidence** | `git grep -n -i 'votesmart' -- . ':!docs/archive' ':!docs/workflows/AGENT_HANDOFF_LOG.md' ':!docs/workflows/BATCH_SCALING.md' ':!docs/workflows/IMPROVEMENT_BACKLOG.md'` returned three live `.claude/rules/*` lines |
+| **Severity** | P1 build/guard failure, already tracked |
+| **Repair** | Existing PR #99: https://github.com/robbieryan312-star/The-ledger/pull/99 |
+| **Action this turn** | Flagged only as duplicate; no duplicate PR opened |
+
+### Commits
+- Pending docs commit for this handoff entry.
+
+### Commands run (this session)
+- `git status --short --branch` → clean automation branch at `32e31ee`
+- `git log --oneline --decorate -12` → confirmed `32e31ee` is current tip
+- `gh pr list --state all --limit 140 --json number,state,mergedAt,closedAt,url,title --jq '.[] | select(.number as $n | [28,29,30,31,40,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132] | index($n)) | [.number,.state,(.mergedAt // ""),(.closedAt // ""),.url,.title] | @tsv'` → all tracked PRs OPEN
+- `git log --oneline 763dc67..HEAD` → only `32e31ee docs(handoff): record deep bug scan`
+- `git diff --name-status 763dc67..HEAD` → only `M docs/workflows/AGENT_HANDOFF_LOG.md`
+- `git log --max-count=30 --pretty=format:'--- %h %ad %s' --date=short --name-status -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**'` → recent functional window reviewed for changed paths
+- `git show --stat --oneline --decorate --no-renames HEAD` → current tip is handoff-only
+- `git show --name-status --format=medium --no-renames HEAD` → current tip changed only handoff log
+- `git show --stat --oneline --no-renames 18b5d3e` → sampled last functional guard fix
+- `git grep -n -i 'votesmart' -- . ':!docs/archive' ':!docs/workflows/AGENT_HANDOFF_LOG.md' ':!docs/workflows/BATCH_SCALING.md' ':!docs/workflows/IMPROVEMENT_BACKLOG.md' || true` → known duplicate lines remain
+
+### Files touched
+| Path | Action | What changed |
+|---|---|---|
+| `docs/workflows/AGENT_HANDOFF_LOG.md` | modified | Added this automation scan entry |
+
+### Acceptance evidence
+- Memory duplicate check: all listed PRs remained OPEN; no merged/closed/rejected-old memory entries to delete.
+- Recent-tip diff: `763dc67..HEAD` contains only the prior handoff-log commit, with no behavioral code/data files changed.
+- Known duplicate evidence: live `.claude/rules/*` VoteSmart tokens remain covered by PR #99.
+
+### Open / next
+- Review/merge or otherwise resolve existing PR #99 before relying on `prebuild`/`build` green on main.
+- No new bug-fix PR was opened by this automation run.
+
+## Confront Claude — paste to Claude Code
+
+**Deep bug scan:** no new critical bug found since prior scan; current tip `32e31ee` is handoff-only and all automation-memory PRs (#28, #29, #30, #31, #40, #99-#132) remain OPEN. **Known duplicate gate remains:** live `.claude/rules/*` VoteSmart tokens are still covered by PR #99. **Open gate:** Claude should review/resolve PR #99; no new STAGE THREE review is requested for a bug-fix PR from this run.
+
+---
+
 ## HANDOFF 2026-11-20 — DEEP BUG-FINDING AUTOMATION (NO NEW CRITICAL BUG)
 
 **From:** Cursor automation · **To:** Claude · **Verdict:** PASS (no new critical bug found) · known duplicate guard failure still open in PR #99  
