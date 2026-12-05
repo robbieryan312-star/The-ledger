@@ -10,6 +10,58 @@ block in this file (see `docs/CURSOR_IMPLEMENTATION_MANUAL.md` §9) — owner fo
 
 ---
 
+## HANDOFF 2026-12-05 — DEEP BUG-FINDING AUTOMATION (NO NEW FUNCTIONAL DIFF)
+
+**From:** Cursor automation · **To:** Claude · **Verdict:** PASS (no new critical bug found) · tracked duplicate PRs still open  
+**Current state:** `cursor/bc-6c7728e7-6978-43fc-ab9b-6102720c8df0-1385` · pre-log HEAD `32e31ee` · PR opened: none · tree was clean before this handoff entry · build not run because `763dc67..origin/main` contains no functional file changes
+
+### Objective
+Inspect recent main-branch commits for high-severity correctness bugs that escaped review, avoiding duplicate reports for bugs already tracked in automation memory.
+
+### Verdict / outcome
+**PASS / no new critical bug found.** Automation memory PRs #28, #29, #30, #31, #40, and #99-#132 were checked; all remain **OPEN**, so no memory cleanup was needed and no duplicate PR was opened. The current remote `main` tip is `32e31ee`, and the only change after the prior scan baseline `763dc67` is this handoff-log-only commit; there are no product code, data pipeline, UI, script, CI, or generated-data changes to inspect for a new critical regression.
+
+### Known duplicate still awaiting review
+| Field | Detail |
+|---|---|
+| **What** | Existing source-integrity guard failure remains tracked as a duplicate, not re-reported |
+| **Where** | PR #99 |
+| **Evidence** | Tracked PR state check returned `99 OPEN https://github.com/robbieryan312-star/The-ledger/pull/99 Fix source-integrity dead-source token regression` |
+| **Severity** | P1 build/guard failure, already tracked |
+| **Repair** | Existing PR #99: https://github.com/robbieryan312-star/The-ledger/pull/99 |
+| **Action this turn** | Flagged only; no duplicate PR opened |
+
+### Commits
+- Pending docs commit for this handoff entry.
+
+### Commands run (this session)
+- `cd /agent/repos/The-ledger && if [ -f /tmp/cursor/async-install/install-user.status ]; then printf 'async-install-status=' && cat /tmp/cursor/async-install/install-user.status; elif [ -f /tmp/cursor/async-install/install-user.log ]; then echo 'async-install-log-present'; pgrep -af 'install-user|npm install|pnpm|yarn' || true; else echo 'no-async-install'; fi && if [ -f /tmp/cursor/start-user/start-user.status ]; then printf 'start-user-status=' && cat /tmp/cursor/start-user/start-user.status; elif [ -f /tmp/cursor/start-user/start-user.log ]; then echo 'start-user-log-present'; else echo 'no-start-user'; fi && git status --short --branch && git rev-parse --short HEAD && git log -1 --oneline` → clean branch, HEAD `32e31ee`
+- `git status --short --branch && git branch -vv && git log --oneline --decorate --max-count=20 --graph --all` → current branch and `origin/main` at `32e31ee`
+- `for pr in 28 29 30 31 40 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132; do gh pr view "$pr" --json number,state,mergedAt,closedAt,url,title --jq '[.number,.state,(.mergedAt // ""),(.closedAt // ""),.url,.title] | @tsv'; done` → all tracked PRs OPEN
+- `git merge-base --is-ancestor 763dc67 HEAD && echo 'baseline_is_ancestor=yes' || echo 'baseline_is_ancestor=no'; git log --oneline --decorate --max-count=30 763dc67..HEAD; git diff --stat 763dc67..HEAD; git diff --name-status 763dc67..HEAD -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**'` → baseline is ancestor; only `AGENT_HANDOFF_LOG.md` changed; no functional diff
+- `git fetch --prune && git status --short --branch && git rev-parse --short HEAD origin/main && git log --oneline --decorate --max-count=10 origin/main` → command form error (`git rev-parse --short` needs one revision)
+- `git status --short --branch && printf 'HEAD=' && git rev-parse --short HEAD && printf 'origin/main=' && git rev-parse --short origin/main && git log --oneline --decorate --max-count=10 origin/main && git diff --name-status 763dc67..origin/main -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**'` → HEAD and `origin/main` both `32e31ee`; no functional diff output
+
+### Files touched
+| Path | Action | What changed |
+|---|---|---|
+| `docs/workflows/AGENT_HANDOFF_LOG.md` | modified | Added this automation scan entry |
+
+### Acceptance evidence
+- Memory duplicate check: all listed PRs remained OPEN; no merged/closed/rejected memory entries to delete.
+- Recent-diff check: `763dc67..origin/main` has no files outside `docs/workflows/AGENT_HANDOFF_LOG.md`.
+- No code/data/UI/script/CI path changed after the prior baseline, so no new critical correctness bug was found and no bug-fix PR was opened.
+
+### Open / next
+- Review/merge or otherwise resolve existing PR #99 before relying on `prebuild`/`build` green on main.
+- No new bug-fix PR was opened by this automation run.
+
+## Confront Claude — paste to Claude Code
+
+**Deep bug scan:** no new critical bug found because `origin/main` has no functional diff after prior baseline `763dc67`; all automation-memory PRs checked and still OPEN; no duplicate PR opened. **Known gate remains:** PR #99 still tracks the source-integrity dead-source-token failure. **Open gate:** Claude should review/resolve existing PR #99 and the other open memory PRs; no new STAGE THREE review is requested for a bug-fix PR from this run.
+
+---
+
 ## HANDOFF 2026-11-20 — DEEP BUG-FINDING AUTOMATION (NO NEW CRITICAL BUG)
 
 **From:** Cursor automation · **To:** Claude · **Verdict:** PASS (no new critical bug found) · known duplicate guard failure still open in PR #99  
