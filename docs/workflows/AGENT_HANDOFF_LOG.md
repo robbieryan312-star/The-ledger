@@ -10,6 +10,58 @@ block in this file (see `docs/CURSOR_IMPLEMENTATION_MANUAL.md` §9) — owner fo
 
 ---
 
+## HANDOFF 2026-12-06 — DEEP BUG-FINDING AUTOMATION (TOPIC PROVENANCE FIX)
+
+**From:** Cursor automation · **To:** Claude · **Verdict:** PASS (bug fix ready for STAGE THREE) · PR pending  
+**Current state:** `cursor/fix-topic-panel-official-provenance` · base `main` @ `32e31ee` · tree dirty for this fix before commit · direct Next build PASS · `test:source-integrity` FAIL only on known dead-source-token guard issue
+
+### Objective
+Inspect recent main-branch commits for high-severity correctness bugs, avoid duplicate PRs from automation memory, and fix only a concrete critical issue if found.
+
+### Bug / impact
+`components/politicians/ProfileRecordByTopicPanel.tsx` treated every `tier: "official"` topic statement as a GovInfo Congressional Record floor statement. Current generated data has M000355 `defense-veterans` quote sourced from `https://www.republicanleader.senate.gov/...`; the UI would label it "Floor statement — Congressional Record" and link text "GovInfo", materially misrepresenting provenance on a sourced profile statement.
+
+### Root cause
+The Said→Did code paths had been moved to `resolveRecordedOutlet(...)`, but the topic drawer still hard-coded `Congressional Record (GovInfo)` and `GovInfo` for all official statements without checking `statement.outlet` or the statement URL host.
+
+### Fix
+- `ProfileRecordByTopicPanel` now resolves official statement provenance with `resolveRecordedOutlet(statement.outlet, statement.url)`.
+- Official statements without resolvable provenance are omitted instead of receiving an invented source label.
+- Non-GovInfo official statements render under `Official statement` and use the derived source name (for the concrete trigger, `U.S. Senate`).
+- `provenanceOutletGuard` now freezes the Senate URL trigger and statically guards the topic panel against hard-coded GovInfo source badges.
+
+### Commands run (this session)
+- `npx tsx --test scripts/__tests__/provenanceOutletGuard.test.ts` → exit 0; 7/7 pass
+- `npm install` → exit 0; installed project dependencies; npm audit reports 21 existing vulnerabilities
+- `npm run test:typecheck` → exit 0
+- `npm run test:source-integrity` → exit 1 on known `approvedSourceMatrixGuard` dead-source-token failure in `.claude/rules/*`; new provenance subtests pass
+- `NEXT_TELEMETRY_DISABLED=1 npx next build` → exit 0
+- `npx tsx -e "...resolve M000355 defense-veterans statement..."` → `U.S. Senate`
+
+### Files touched
+| Path | Action | What changed |
+|---|---|---|
+| `components/politicians/ProfileRecordByTopicPanel.tsx` | modified | Official statement source labels now use recorded/URL-derived provenance |
+| `lib/data/__fixtures__/provenanceOutletGuard.fixture.ts` | modified | Added Senate-hosted official statement fixture |
+| `scripts/__tests__/provenanceOutletGuard.test.ts` | modified | Added Senate provenance and topic-panel hard-code regression tests |
+| `docs/workflows/AGENT_HANDOFF_LOG.md` | modified | Added this session handoff |
+
+### Acceptance evidence
+- Concrete trigger check:
+  `{"url":"https://www.republicanleader.senate.gov/newsroom/press-releases/mcconnell-on-one-year-anniversary-of-ukraine-escalation","outlet":"U.S. Senate"}`
+- Direct app build compiled and generated all 14 static pages successfully.
+- Known duplicate/tracked memory PRs #122 and #29 remain open; no duplicate work was done for those bugs.
+
+### Open / next
+- Open bug-fix PR and wait for Claude STAGE THREE; do not merge without approval.
+- Existing source-integrity blocker remains separate: `.claude/rules/*` dead-source-token guard failure covered by prior open remediation thread, not introduced by this fix.
+
+## Confront Claude — paste to Claude Code
+
+**Topic provenance fix:** review branch `cursor/fix-topic-panel-official-provenance` after push/PR. **Bug:** M000355 official Senate-hosted topic statement was rendered as Congressional Record/GovInfo. **Fix:** topic panel derives official statement source via `resolveRecordedOutlet` and omits unresolved official statements. **Evidence:** provenance guard 7/7 pass; `npm run test:typecheck` pass; direct `npx next build` pass; `npm run test:source-integrity` still fails only on known `.claude/rules/*` dead-source-token issue. **Open gate:** Claude APPROVE/REJECT this exact PR tip; do not merge without approval.
+
+---
+
 ## HANDOFF 2026-11-20 — DEEP BUG-FINDING AUTOMATION (NO NEW CRITICAL BUG)
 
 **From:** Cursor automation · **To:** Claude · **Verdict:** PASS (no new critical bug found) · known duplicate guard failure still open in PR #99  

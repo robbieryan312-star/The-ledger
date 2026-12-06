@@ -8,10 +8,11 @@ import { trimToWordBoundary, leadSummary } from '@/lib/displaySummary';
 import { citizenImpactFromSummary } from '@/lib/billCitizenImpact';
 import { isCeremonialCrecRemark } from '@/lib/ceremonialCrecFilter';
 import type { OrgVoteTopicLink } from '@/lib/data/buildOrgVoteTopicLinks';
+import { resolveRecordedOutlet } from '@/lib/data/resolveRecordedOutlet';
 import { recordTopicLabel } from '@/lib/recordTopicBuckets';
 import { getMergedDeepTopicBlock, normalizeTopicId } from '@/lib/topicAliases';
 import type { MemberDeepBill, MemberDeepProfile } from '@/lib/data/memberDeep';
-import type { TopicPositionData } from '@/lib/data/topicPositions';
+import type { TopicPositionData, TopicStatementEntry } from '@/lib/data/topicPositions';
 import type { ProfileRecordByTopic, TopicRecordGroup } from '@/lib/data/profileRecordByTopic';
 import SourceBadge from '@/components/ui/SourceBadge';
 import ExpandableQuoteBlock from '@/components/ui/ExpandableQuoteBlock';
@@ -117,11 +118,23 @@ function TopicGroupRow({
   const hasStatedPosition = Boolean(topicPositions?.statedPosition);
   const officialStatements =
     topicPositions?.statements.filter((s) => s.tier === 'official' && !isCeremonialCrecRemark(s.title)) ?? [];
+  const officialStatementSources: Array<{ statement: TopicStatementEntry; outlet: string }> = [];
+  for (const statement of officialStatements) {
+    const outlet = resolveRecordedOutlet(statement.outlet, statement.url);
+    if (outlet) {
+      officialStatementSources.push({ statement, outlet });
+    }
+  }
+  const officialStatementHeading = officialStatementSources.every(
+    ({ outlet }) => outlet === 'Congressional Record (GovInfo)',
+  )
+    ? 'Floor statement — Congressional Record'
+    : 'Official statement';
   const mediaStatements =
     topicPositions?.statements.filter(
       (s) => s.tier === 'media' && s.verbatim === true && Boolean(s.outlet?.trim()),
     ) ?? [];
-  const hasOfficialStatements = officialStatements.length > 0;
+  const hasOfficialStatements = officialStatementSources.length > 0;
   const hasMediaStatements = mediaStatements.length > 0;
   const platformPositions = topicPositions?.platformPositions ?? [];
   const hasPlatformPositions = platformPositions.length > 0;
@@ -274,19 +287,20 @@ function TopicGroupRow({
 
               {hasOfficialStatements && (
                 <div className="w-full max-w-none">
-                  <div className="text-white font-semibold mb-1">Floor statement — Congressional Record</div>
-                  {officialStatements.map((statement, idx) => (
+                  <div className="text-white font-semibold mb-1">{officialStatementHeading}</div>
+                  {officialStatementSources.map(({ statement, outlet }, idx) => (
                     <div key={idx} className="block w-full max-w-none mt-2">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <FileText className="h-3.5 w-3.5 text-gray-500 flex-shrink-0" />
                         <span className="text-gray-500">{formatShortDate(statement.date)}</span>
                         <SourceBadge
                           source={{
-                            name: 'Congressional Record (GovInfo)',
+                            name: outlet,
                             url: statement.url,
-                            tier: 'official',
+                            tier: statement.tier,
                             date: statement.date,
                           }}
+                          showName
                         />
                       </div>
                       <ExpandableQuoteBlock
@@ -300,7 +314,8 @@ function TopicGroupRow({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-[#c8a951] hover:text-white transition-colors mt-1 text-[11px]"
                       >
-                        GovInfo <ExternalLink className="h-3 w-3" />
+                        {outlet === 'Congressional Record (GovInfo)' ? 'GovInfo' : outlet}{' '}
+                        <ExternalLink className="h-3 w-3" />
                       </Link>
                     </div>
                   ))}

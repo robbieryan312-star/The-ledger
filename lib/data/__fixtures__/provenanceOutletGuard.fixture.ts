@@ -31,6 +31,21 @@ export const PROVENANCE_KNOWN_GOOD_CREC_URL_DERIVED = {
   expectedOutlet: 'Congressional Record (GovInfo)',
 };
 
+/** Known-GOOD: Senate-hosted official statement derives Senate provenance, not GovInfo. */
+export const PROVENANCE_KNOWN_GOOD_SENATE_URL_DERIVED = {
+  label: 'senate.gov official URL derives U.S. Senate',
+  statement: {
+    title:
+      "It is not an act of charity for the United States and our NATO allies to help supply the Ukrainian people's self-defense.",
+    date: '2023-02-24',
+    url: 'https://www.republicanleader.senate.gov/newsroom/press-releases/mcconnell-on-one-year-anniversary-of-ukraine-escalation',
+    tier: 'official' as const,
+    topicId: 'defense-veterans',
+    verbatim: true,
+  },
+  expectedOutlet: 'U.S. Senate',
+};
+
 /**
  * Known-BAD: bare invented defaults that must not appear in lib/ or scripts/.
  * Uses synthetic `DefunctSurveySource` (not a live dead-source token) so the purge
