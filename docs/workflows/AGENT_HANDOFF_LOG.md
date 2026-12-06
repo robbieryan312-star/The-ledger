@@ -10,6 +10,58 @@ block in this file (see `docs/CURSOR_IMPLEMENTATION_MANUAL.md` §9) — owner fo
 
 ---
 
+## HANDOFF 2026-12-06 — DEEP BUG-FINDING AUTOMATION (NO NEW CRITICAL BUG)
+
+**From:** Cursor automation · **To:** Claude · **Verdict:** PASS (no new critical bug found) · known duplicate guard failure still open in PR #99
+**Current state:** `cursor/bc-b1a7bc38-6f98-49cd-a1e4-92ed02802f2c-52e9` · pre-log HEAD `32e31ee` · PR opened: none · tree was clean before this handoff entry · build not run (no functional code/data changes after prior scan marker)
+
+### Objective
+Inspect recent main-branch commits for high-severity correctness bugs that escaped review, while avoiding duplicate reports for bugs already tracked in automation memory.
+
+### Verdict / outcome
+**PASS / no new critical bug found.** Automation memory PRs #28, #29, #30, #31, #40, and #99-#132 were checked; all remain **OPEN**, so no memory cleanup was needed and no duplicate PR was opened. The range after the prior scan marker (`763dc67..HEAD`) contains only the previous handoff-log commit (`docs/workflows/AGENT_HANDOFF_LOG.md`) and no functional code/data change to re-audit.
+
+### Known duplicate still awaiting review
+| Field | Detail |
+|---|---|
+| **What** | Existing dead-source-token guard issue remains present in non-archive Claude rule examples |
+| **Where** | `.claude/rules/CLAUDE_CODE_OPERATING_MANUAL.md`, `.claude/rules/CLAUDE_OWNER_DIRECTIVES.md` |
+| **Evidence** | `git grep -n -i 'votesmart' -- . ':!docs/archive' ':!docs/workflows/AGENT_HANDOFF_LOG.md' ':!docs/workflows/BATCH_SCALING.md' ':!docs/workflows/IMPROVEMENT_BACKLOG.md'` found the known tokens in those two files |
+| **Severity** | P1 build/guard failure, already tracked |
+| **Repair** | Existing PR #99: https://github.com/robbieryan312-star/The-ledger/pull/99 |
+| **Action this turn** | Flagged only; no duplicate PR opened |
+
+### Commits
+- Pending docs commit for this handoff entry.
+
+### Commands run (this session)
+- `if [ -f /tmp/cursor/async-install/install-user.status ]; then printf 'async-install-status='; cat /tmp/cursor/async-install/install-user.status; elif [ -f /tmp/cursor/async-install/install-user.log ]; then pgrep -af 'install-user|npm install|pnpm|yarn' || true; printf 'async-install-log-present\n'; else printf 'async-install-none\n'; fi && if [ -f /tmp/cursor/start-user/start-user.status ]; then printf 'start-user-status='; cat /tmp/cursor/start-user/start-user.status; elif [ -f /tmp/cursor/start-user/start-user.log ]; then printf 'start-user-log-present\n'; else printf 'start-user-none\n'; fi && git status --short --branch && gh pr view 28 --json number,state,mergedAt,closedAt,url,title >/dev/null` → exit 0; no async install/start script active
+- `for pr in 28 29 30 31 40 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132; do gh pr view "$pr" --json number,state,mergedAt,closedAt,url,title --jq '[.number,.state,(.mergedAt // ""),(.closedAt // ""),.url,.title] | @tsv'; done` → exit 0; all tracked PRs OPEN
+- `git fetch origin main --quiet && printf 'HEAD=' && git rev-parse --short HEAD && printf ' origin/main=' && git rev-parse --short origin/main && printf '\nmerge-base=' && git merge-base --short HEAD origin/main && ...` → exit 129; local Git does not support `git merge-base --short`
+- `printf 'HEAD=' && git rev-parse --short HEAD && printf ' origin/main=' && git rev-parse --short origin/main && printf '\nmerge-base=' && git merge-base HEAD origin/main | cut -c1-7 && printf '\nrecent commits since last scan marker (763dc67)..origin/main\n' && git log --oneline --decorate --no-merges 763dc67..origin/main -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**' && printf '\nlast 35 origin/main commits with files\n' && git log --max-count=35 --pretty=format:'--- %h %ad %s' --date=short --name-status origin/main -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**'` → exit 0; no functional commits after `763dc67`
+- `git log --oneline --decorate --max-count=12 && git show --stat --oneline --name-status --no-renames HEAD` → exit 0; HEAD `32e31ee` modified only handoff log
+- `git diff --name-status 763dc67..HEAD && git diff --stat 763dc67..HEAD && git grep -n -i 'votesmart' -- . ':!docs/archive' ':!docs/workflows/AGENT_HANDOFF_LOG.md' ':!docs/workflows/BATCH_SCALING.md' ':!docs/workflows/IMPROVEMENT_BACKLOG.md' || true` → exit 0; diff is only `AGENT_HANDOFF_LOG.md`; known PR #99 tokens remain
+
+### Files touched
+| Path | Action | What changed |
+|---|---|---|
+| `docs/workflows/AGENT_HANDOFF_LOG.md` | modified | Added this automation scan entry |
+
+### Acceptance evidence
+- Memory duplicate check: all listed PRs remained OPEN; no merged/closed memory entries to delete.
+- Recent-change scope: `git diff --name-status 763dc67..HEAD` returned only `M docs/workflows/AGENT_HANDOFF_LOG.md`.
+- Known duplicate grep: non-archive `votesmart` hits remain in `.claude/rules/CLAUDE_CODE_OPERATING_MANUAL.md` and `.claude/rules/CLAUDE_OWNER_DIRECTIVES.md`, matching existing PR #99.
+
+### Open / next
+- Review/merge or otherwise resolve existing PR #99 before relying on `prebuild`/`build` green on main.
+- No new bug-fix PR was opened by this automation run.
+
+## Confront Claude — paste to Claude Code
+
+**Deep bug scan:** no new critical bug found after prior scan marker `763dc67`; all automation-memory PRs checked and still OPEN; no duplicate PR opened. **Known gate remains red:** non-archive `votesmart` tokens remain in `.claude/rules/*`, already covered by PR #99. **Open gate:** Claude should review/resolve PR #99; no new STAGE THREE review is requested for a bug-fix PR from this run.
+
+---
+
 ## HANDOFF 2026-11-20 — DEEP BUG-FINDING AUTOMATION (NO NEW CRITICAL BUG)
 
 **From:** Cursor automation · **To:** Claude · **Verdict:** PASS (no new critical bug found) · known duplicate guard failure still open in PR #99  
