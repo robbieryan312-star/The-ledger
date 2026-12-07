@@ -11,6 +11,7 @@ import {
   PROVENANCE_FORBIDDEN_DEFAULT_LABELS,
   PROVENANCE_KNOWN_BAD_MEDIA_NO_OUTLET,
   PROVENANCE_KNOWN_GOOD_CREC_URL_DERIVED,
+  PROVENANCE_KNOWN_GOOD_SENATE_URL_DERIVED,
 } from '../../lib/data/__fixtures__/provenanceOutletGuard.fixture';
 import { resolveRecordedOutlet } from '../../lib/data/resolveRecordedOutlet';
 import { buildCrecSaidDidLinks } from '../../lib/data/saidDidVoteContext';
@@ -30,6 +31,12 @@ test('fixture: CREC govinfo URL derives recorded outlet (not invent when host un
   const s = PROVENANCE_KNOWN_GOOD_CREC_URL_DERIVED.statement;
   assert.equal(resolveRecordedOutlet(undefined, s.url), PROVENANCE_KNOWN_GOOD_CREC_URL_DERIVED.expectedOutlet);
   assert.equal(resolveRecordedOutlet(undefined, 'https://example.com/x'), null);
+});
+
+test('fixture: Senate official URL derives Senate provenance, not GovInfo', () => {
+  const s = PROVENANCE_KNOWN_GOOD_SENATE_URL_DERIVED.statement;
+  assert.equal(resolveRecordedOutlet(undefined, s.url), PROVENANCE_KNOWN_GOOD_SENATE_URL_DERIVED.expectedOutlet);
+  assert.notEqual(resolveRecordedOutlet(undefined, s.url), PROVENANCE_KNOWN_GOOD_CREC_URL_DERIVED.expectedOutlet);
 });
 
 test('buildCrecSaidDidLinks omits pairs when outlet cannot be resolved', () => {
@@ -77,6 +84,19 @@ test('lib/ and scripts/ contain no fabricated provenance ?? defaults', () => {
     out = '';
   }
   assert.equal(out.trim(), '', `fabricated provenance defaults still present:\n${out}`);
+});
+
+test('topic panel official statement UI uses resolved provenance instead of hard-coded GovInfo', () => {
+  const source = readFileSync(
+    path.join(projectRoot, 'components/politicians/ProfileRecordByTopicPanel.tsx'),
+    'utf8',
+  );
+  assert.match(source, /resolveRecordedOutlet\(statement\.outlet,\s*statement\.url\)/);
+  assert.doesNotMatch(
+    source,
+    /name:\s*['"]Congressional Record \(GovInfo\)['"]/,
+    'official statement source badge must not hard-code GovInfo for every official statement',
+  );
 });
 
 test('S000033 saidDid outlets are recorded or URL-derived — never bare invent labels', () => {

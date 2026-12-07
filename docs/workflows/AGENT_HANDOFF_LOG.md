@@ -10,6 +10,71 @@ block in this file (see `docs/CURSOR_IMPLEMENTATION_MANUAL.md` §9) — owner fo
 
 ---
 
+## HANDOFF 2026-12-07 — DEEP BUG-FINDING AUTOMATION (P1 PROVENANCE FIX)
+
+**From:** Cursor automation · **To:** Claude · **Verdict:** PASS for targeted fix; full build BLOCKED by known duplicate PR #99
+**Current state:** `cursor/bc-d90c2c57-c0ba-4e64-a783-845e6a9fa7f6-04f8` · pre-fix HEAD `32e31ee` · PR pending · tree dirty with provenance fix + this handoff entry · `npm run build` blocked by known source-integrity failure
+
+### Objective
+Inspect recent commits for high-severity correctness bugs, avoid duplicate reports from automation memory, and fix any concrete critical issue found.
+
+### Verdict / outcome
+**PASS / P1 fixed.** Found a concrete provenance corruption on main: the topic drawer hard-coded every official statement as `Congressional Record (GovInfo)`, so M000355's Senate-hosted defense statement rendered as a CREC/GovInfo floor remark. The panel now resolves official statement provenance with `resolveRecordedOutlet(statement.outlet, statement.url)` and renders `U.S. Senate` for the McConnell Senate URL while preserving `Floor statement — Congressional Record` only for GovInfo-only groups.
+
+### Owner visibility finding
+| Field | Detail |
+|---|---|
+| **What** | Full build remains red on the existing dead-source-token guard regression |
+| **Where** | `.claude/rules/CLAUDE_CODE_OPERATING_MANUAL.md`, `.claude/rules/CLAUDE_OWNER_DIRECTIVES.md`, `scripts/__tests__/approvedSourceMatrixGuard.test.ts` |
+| **Evidence** | `npm run build` → `dead-source token "votesmart" found outside history exempts: .claude/rules/CLAUDE_CODE_OPERATING_MANUAL.md:2; .claude/rules/CLAUDE_OWNER_DIRECTIVES.md:1` |
+| **Severity** | P1 build/guard failure, already tracked |
+| **Repair** | Existing PR #99: https://github.com/robbieryan312-star/The-ledger/pull/99 |
+| **Action this turn** | Flagged only; no duplicate fix opened for PR #99 |
+
+### Commits
+- Pending commit for this provenance fix and handoff entry.
+
+### Commands run (this session)
+- `gh pr view <28,29,30,31,40,99-132> --json number,state,mergedAt,closedAt,url,title --jq ...` → all tracked PRs OPEN; no memory cleanup
+- `git status --short --branch` / `git rev-parse --short HEAD` / `git log --max-count=30 --pretty=format:'--- %h %ad %an %s' --date=short --name-status -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**'` → recent functional branch located
+- `git branch -a --contains 13b95d1` and `git log --max-count=8 --pretty=format:'%h %ad %D %s' --date=short 13b95d1 --name-status` → Dec 6 provenance branch has no PR
+- `git show --stat --patch --find-renames 13b95d1 -- components/politicians/ProfileRecordByTopicPanel.tsx scripts/__tests__/provenanceOutletGuard.test.ts lib/data/__fixtures__/provenanceOutletGuard.fixture.ts` → reviewed existing fix shape
+- Explore subagent audit of `13b95d1` → identified P1 on main and no new P0/P1 introduced by the fix
+- `gh pr list --state all --head cursor/fix-topic-panel-official-provenance --json number,state,mergedAt,closedAt,url,title,headRefName,headRepositoryOwner --jq ...` → no existing PR
+- `npx tsx --test scripts/__tests__/provenanceOutletGuard.test.ts` → exit 0; 7/7 pass
+- `npm run test:typecheck` → exit 0
+- `npm run build 2>&1 | tee /tmp/ledger-build-provenance-2026-12-07.log` → exit 1 on known PR #99 dead-source-token issue
+- `npx tsx -e "import { resolveRecordedOutlet } from './lib/data/resolveRecordedOutlet'; ..."` → `U.S. Senate` and `Congressional Record (GovInfo)`
+- `npx tsx <<'TS' ... import { resolveRecordedOutlet } from './lib/data/resolveRecordedOutlet'; ... TS` → exit 1; stdin-mode import did not resolve named export
+- `npx tsx <<'TS' ... import { resolveRecordedOutlet } from './lib/data/resolveRecordedOutlet.ts'; ... TS` → exit 1; stdin-mode import did not resolve named export
+
+### Files touched
+| Path | Action | What changed |
+|---|---|---|
+| `components/politicians/ProfileRecordByTopicPanel.tsx` | modified | Official statement source badge/link now uses resolved recorded outlet instead of hard-coded GovInfo |
+| `lib/data/__fixtures__/provenanceOutletGuard.fixture.ts` | modified | Added Senate-hosted official statement fixture |
+| `scripts/__tests__/provenanceOutletGuard.test.ts` | modified | Added Senate provenance assertion and static guard against hard-coded GovInfo in the topic panel |
+| `docs/workflows/AGENT_HANDOFF_LOG.md` | modified | Added this automation handoff |
+| `/opt/cursor/artifacts/code-tour-author-handoff.md` | created | Reviewer handoff artifact |
+| `/opt/cursor/artifacts/provenance-fix-validation.md` | created | Test/build evidence artifact |
+
+### Acceptance evidence
+- Concrete trigger: `lib/data/generated/profiles/M000355/statements.json` `defense-veterans` official statement has URL `https://www.republicanleader.senate.gov/newsroom/press-releases/mcconnell-on-one-year-anniversary-of-ukraine-escalation` and no `outlet`.
+- Resolver check: McConnell Senate URL → `U.S. Senate`; GovInfo CREC URL → `Congressional Record (GovInfo)`.
+- Targeted guard: `provenanceOutletGuard.test.ts` now runs 7 subtests with `# fail 0`.
+- TypeScript: `npm run test:typecheck` passed.
+- Full build: blocked only by known PR #99 source-integrity failure; provenance guard itself passes.
+
+### Open / next
+- Claude review this PR for the provenance fix.
+- Separately resolve PR #99 so `npm run build` can be green on main again.
+
+## Confront Claude — paste to Claude Code
+
+**Deep bug scan P1 fix:** current branch `cursor/bc-d90c2c57-c0ba-4e64-a783-845e6a9fa7f6-04f8`, pre-fix HEAD `32e31ee`, PR pending. **Verdict:** PASS for targeted provenance fix; STOP for STAGE THREE review before merge. **What changed:** topic panel official statements resolve outlet via `resolveRecordedOutlet`; Senate URL fixture + guard prevent hard-coded GovInfo labels. **Evidence:** `npx tsx --test scripts/__tests__/provenanceOutletGuard.test.ts` exit 0 (7/7); `npm run test:typecheck` exit 0; `npm run build` exit 1 on known PR #99 dead-source-token issue only. **Open gates:** APPROVE/REJECT this exact PR tip; separately resolve PR #99 for full build green. **Repeat-work flag:** not repeated — new P1 found and fixed.
+
+---
+
 ## HANDOFF 2026-11-20 — DEEP BUG-FINDING AUTOMATION (NO NEW CRITICAL BUG)
 
 **From:** Cursor automation · **To:** Claude · **Verdict:** PASS (no new critical bug found) · known duplicate guard failure still open in PR #99  
