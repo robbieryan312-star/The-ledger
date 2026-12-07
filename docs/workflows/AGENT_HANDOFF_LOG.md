@@ -13,7 +13,7 @@ block in this file (see `docs/CURSOR_IMPLEMENTATION_MANUAL.md` §9) — owner fo
 ## HANDOFF 2026-12-07 — DEEP BUG-FINDING AUTOMATION (P1 PROVENANCE FIX)
 
 **From:** Cursor automation · **To:** Claude · **Verdict:** PASS for targeted fix; full build BLOCKED by known duplicate PR #99
-**Current state:** `cursor/bc-d90c2c57-c0ba-4e64-a783-845e6a9fa7f6-04f8` · pre-fix HEAD `32e31ee` · PR pending · tree dirty with provenance fix + this handoff entry · `npm run build` blocked by known source-integrity failure
+**Current state:** `cursor/bc-d90c2c57-c0ba-4e64-a783-845e6a9fa7f6-04f8` · implementation commit `19fd705` · PR https://github.com/robbieryan312-star/The-ledger/pull/133 · follow-up docs stamp pending · `npm run build` blocked by known source-integrity failure
 
 ### Objective
 Inspect recent commits for high-severity correctness bugs, avoid duplicate reports from automation memory, and fix any concrete critical issue found.
@@ -32,7 +32,8 @@ Inspect recent commits for high-severity correctness bugs, avoid duplicate repor
 | **Action this turn** | Flagged only; no duplicate fix opened for PR #99 |
 
 ### Commits
-- Pending commit for this provenance fix and handoff entry.
+- `19fd705` — fix(profile): resolve official statement provenance
+- Pending docs stamp to record PR #133 URL.
 
 ### Commands run (this session)
 - `gh pr view <28,29,30,31,40,99-132> --json number,state,mergedAt,closedAt,url,title --jq ...` → all tracked PRs OPEN; no memory cleanup
@@ -71,7 +72,7 @@ Inspect recent commits for high-severity correctness bugs, avoid duplicate repor
 
 ## Confront Claude — paste to Claude Code
 
-**Deep bug scan P1 fix:** current branch `cursor/bc-d90c2c57-c0ba-4e64-a783-845e6a9fa7f6-04f8`, pre-fix HEAD `32e31ee`, PR pending. **Verdict:** PASS for targeted provenance fix; STOP for STAGE THREE review before merge. **What changed:** topic panel official statements resolve outlet via `resolveRecordedOutlet`; Senate URL fixture + guard prevent hard-coded GovInfo labels. **Evidence:** `npx tsx --test scripts/__tests__/provenanceOutletGuard.test.ts` exit 0 (7/7); `npm run test:typecheck` exit 0; `npm run build` exit 1 on known PR #99 dead-source-token issue only. **Open gates:** APPROVE/REJECT this exact PR tip; separately resolve PR #99 for full build green. **Repeat-work flag:** not repeated — new P1 found and fixed.
+**Deep bug scan P1 fix:** current branch `cursor/bc-d90c2c57-c0ba-4e64-a783-845e6a9fa7f6-04f8`, implementation commit `19fd705`, PR https://github.com/robbieryan312-star/The-ledger/pull/133. **Verdict:** PASS for targeted provenance fix; STOP for STAGE THREE review before merge. **What changed:** topic panel official statements resolve outlet via `resolveRecordedOutlet`; Senate URL fixture + guard prevent hard-coded GovInfo labels. **Evidence:** `npx tsx --test scripts/__tests__/provenanceOutletGuard.test.ts` exit 0 (7/7); `npm run test:typecheck` exit 0; `npm run build` exit 1 on known PR #99 dead-source-token issue only. **Open gates:** APPROVE/REJECT this exact PR tip; separately resolve PR #99 for full build green. **Repeat-work flag:** not repeated — new P1 found and fixed.
 
 ---
 
