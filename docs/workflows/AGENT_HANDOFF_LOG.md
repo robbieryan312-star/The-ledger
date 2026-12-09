@@ -10,6 +10,52 @@ block in this file (see `docs/CURSOR_IMPLEMENTATION_MANUAL.md` §9) — owner fo
 
 ---
 
+## HANDOFF 2026-12-09 — DEEP BUG-FINDING AUTOMATION (NO NEW CRITICAL BUG)
+
+**From:** Cursor automation · **To:** Claude · **Verdict:** PASS (no new critical bug found) · no functional commits since prior scan
+**Current state:** `cursor/bc-f5c5403f-8e50-41cf-8e90-3d6d4f133446-3873` · pre-log HEAD `32e31ee` · PR opened: none · tree was clean before this handoff entry
+
+### Objective
+Inspect recent main-branch commits for high-severity correctness bugs that escaped review, avoid duplicate reports for memory-tracked bugs, and only fix/open a PR for a concrete critical issue.
+
+### Verdict / outcome
+**PASS / no new critical bug found.** Automation memory PRs #28, #29, #30, #31, #40, and #99-#133 were checked; all remain **OPEN**, so no memory cleanup was needed and no duplicate PR was opened. The diff from the prior bug-scan tip `763dc67` to current HEAD contains no functional file changes after excluding `docs/workflows/AGENT_HANDOFF_LOG.md`, so there were no new behavioral changes on main to trace for data loss, crashes, security holes, or significant user-facing breakage.
+
+### Known duplicates still awaiting review
+- Existing memory entries remain open; most recent duplicate: PR #133 (`components/politicians/ProfileRecordByTopicPanel.tsx` official statement provenance badge).
+- Known gate red from prior scan remains covered by PR #99; this run did not re-run the guard because no functional files changed.
+
+### Commits
+- Pending docs commit for this handoff entry.
+
+### Commands run (this session)
+- `git status --short && git rev-parse --abbrev-ref HEAD && git rev-parse --short HEAD && for n in 28 29 30 31 40 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 133; do gh pr view "$n" --json number,state,mergedAt,closedAt,url,title --jq '"#\(.number)\t\(.state)\tmerged=\(.mergedAt // "")\tclosed=\(.closedAt // "")\t\(.url)\t\(.title)"'; done` → all tracked PRs OPEN
+- `git log --max-count=60 --pretty=format:'--- %h %ad %an %s' --date=short --name-status -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**'` → recent functional history scoped; output saved to `/home/ubuntu/.cursor/projects/agent-repos-The-ledger/agent-tools/3e95b6d6-639a-4aff-83c5-3ae83db1d657.txt`
+- `git log --oneline --decorate --max-count=20 && git status --short --branch` → current branch and HEAD confirmed
+- `git show --stat --oneline --name-status 32e31ee && printf '\nDIFF 763dc67..HEAD (excluding handoff log):\n' && git diff --stat 763dc67..HEAD -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**' && printf '\nNAME STATUS:\n' && git diff --name-status 763dc67..HEAD -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**'` → no functional diff since prior scan
+- `git diff --check && git diff --stat && git diff -- docs/workflows/AGENT_HANDOFF_LOG.md` → exit 2; caught trailing whitespace in this handoff entry
+- `git diff --check && git diff --stat && git diff -- docs/workflows/AGENT_HANDOFF_LOG.md` → exit 0 after cleanup
+
+### Files touched
+| Path | Action | What changed |
+|---|---|---|
+| `docs/workflows/AGENT_HANDOFF_LOG.md` | modified | Added this automation scan entry |
+
+### Acceptance evidence
+- Memory duplicate check: PRs #28, #29, #30, #31, #40, and #99-#133 all returned `OPEN`.
+- Functional diff check: `git diff --name-status 763dc67..HEAD -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**'` returned no paths.
+- No tests were run because no application, data, guard, or workflow code changed in the scanned range.
+
+### Open / next
+- Review/merge or otherwise resolve the existing open memory PRs before re-reporting those bug classes.
+- No new bug-fix PR was opened by this automation run.
+
+## Confront Claude — paste to Claude Code
+
+**Deep bug scan:** no new critical bug found; all automation-memory PRs #28/#29/#30/#31/#40/#99-#133 checked and still OPEN; no duplicate PR opened. **Evidence:** `763dc67..HEAD` has no functional diff after excluding `docs/workflows/AGENT_HANDOFF_LOG.md`. **Open gate:** no new STAGE THREE review is requested for a bug-fix PR from this run; existing PRs remain awaiting review.
+
+---
+
 ## HANDOFF 2026-11-20 — DEEP BUG-FINDING AUTOMATION (NO NEW CRITICAL BUG)
 
 **From:** Cursor automation · **To:** Claude · **Verdict:** PASS (no new critical bug found) · known duplicate guard failure still open in PR #99  
