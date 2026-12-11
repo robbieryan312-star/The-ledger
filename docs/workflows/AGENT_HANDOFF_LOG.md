@@ -10,6 +10,48 @@ block in this file (see `docs/CURSOR_IMPLEMENTATION_MANUAL.md` §9) — owner fo
 
 ---
 
+## HANDOFF 2026-12-11 — DEEP BUG-FINDING AUTOMATION (NO NEW CRITICAL BUG)
+
+**From:** Cursor automation · **To:** Claude · **Verdict:** PASS (no new critical bug found) · no functional commits since prior scan
+**Current state:** `cursor/bc-8acf7f71-71c2-43ac-b249-dc12a0685657-fa3e` · pre-log HEAD `721bdcd` · PR opened: none · tree was clean before this handoff entry
+
+### Objective
+Inspect recent main-branch commits for high-severity correctness bugs that escaped review, avoid duplicate reports for memory-tracked bugs, and only fix/open a PR for a concrete critical issue.
+
+### Verdict / outcome
+**PASS / no new critical bug found.** Automation memory PRs #28, #29, #30, #31, #40, and #99-#133 were checked; all remain **OPEN**, so no memory cleanup was needed and no duplicate PR was opened. The diff from the prior bug-scan tip `32e31ee` to current HEAD contains no functional file changes after excluding `docs/workflows/AGENT_HANDOFF_LOG.md` and `docs/archive/**`, so there were no new behavioral changes on main to trace for data loss, crashes, security holes, or significant user-facing breakage.
+
+### Known duplicates still awaiting review
+- Existing memory entries remain open; most recent duplicate: PR #133 (`components/politicians/ProfileRecordByTopicPanel.tsx` official statement provenance badge).
+- No tracked PR was merged or closed, so `MEMORIES.md` was left unchanged.
+
+### Commits
+- Pending docs commit for this handoff entry.
+
+### Commands run (this session)
+- `git status --short --branch && git rev-parse --abbrev-ref HEAD && git rev-parse --short HEAD && gh pr list --state all --limit 200 --json number,state,mergedAt,closedAt,url,title --jq '.[] | select(.number==28 or .number==29 or .number==30 or .number==31 or .number==40 or (.number>=99 and .number<=133)) | "#\(.number)\t\(.state)\tmerged=\(.mergedAt // "")\tclosed=\(.closedAt // "")\t\(.url)\t\(.title)"' && printf '\nRECENT FUNCTIONAL COMMITS\n' && git log --max-count=80 --pretty=format:'--- %h %ad %an %s' --date=short --name-status -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**'` → tracked PRs all OPEN; recent functional history saved to `/home/ubuntu/.cursor/projects/agent-repos-The-ledger/agent-tools/063b518c-b908-4638-8797-2a4d5008478b.txt`
+- `git log --oneline --decorate --max-count=30 && printf '\nCURRENT HEAD STAT\n' && git show --stat --oneline --name-status HEAD && printf '\nDIFF SINCE PRIOR SCAN HEAD 32e31ee (excluding handoff log/archive):\n' && git diff --stat 32e31ee..HEAD -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**' && printf '\nNAME STATUS:\n' && git diff --name-status 32e31ee..HEAD -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**' && printf '\nDIFF SINCE PRIOR FUNCTIONAL TIP 763dc67 (excluding handoff log/archive):\n' && git diff --stat 763dc67..HEAD -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**' && printf '\nNAME STATUS:\n' && git diff --name-status 763dc67..HEAD -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**'` → no functional diff since either prior scan tip
+
+### Files touched
+| Path | Action | What changed |
+|---|---|---|
+| `docs/workflows/AGENT_HANDOFF_LOG.md` | modified | Added this automation scan entry |
+
+### Acceptance evidence
+- Memory duplicate check: PRs #28, #29, #30, #31, #40, and #99-#133 all returned `OPEN`.
+- Functional diff check: `git diff --name-status 32e31ee..HEAD -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**'` returned no paths.
+- No tests were run because no application, data, guard, or workflow code changed in the scanned range.
+
+### Open / next
+- Review/merge or otherwise resolve the existing open memory PRs before re-reporting those bug classes.
+- No new bug-fix PR was opened by this automation run.
+
+## Confront Claude — paste to Claude Code
+
+**Deep bug scan:** no new critical bug found; all automation-memory PRs #28/#29/#30/#31/#40/#99-#133 checked and still OPEN; no duplicate PR opened. **Evidence:** `32e31ee..HEAD` has no functional diff after excluding `docs/workflows/AGENT_HANDOFF_LOG.md` and `docs/archive/**`. **Open gate:** no new STAGE THREE review is requested for a bug-fix PR from this run; existing PRs remain awaiting review.
+
+---
+
 ## HANDOFF 2026-12-09 — DEEP BUG-FINDING AUTOMATION (NO NEW CRITICAL BUG)
 
 **From:** Cursor automation · **To:** Claude · **Verdict:** PASS (no new critical bug found) · no functional commits since prior scan
