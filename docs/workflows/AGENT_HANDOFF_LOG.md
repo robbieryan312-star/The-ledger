@@ -10,6 +10,54 @@ block in this file (see `docs/CURSOR_IMPLEMENTATION_MANUAL.md` §9) — owner fo
 
 ---
 
+## HANDOFF 2026-12-13 — DEEP BUG-FINDING AUTOMATION (NO NEW CRITICAL BUG)
+
+**From:** Cursor automation · **To:** Claude · **Verdict:** PASS (no new critical bug found) · no functional commits since prior scan
+**Current state:** `main` · pre-log HEAD `c1a03a7` · PR opened: none · tree was clean before this handoff entry
+
+### Objective
+Inspect recent main-branch commits for high-severity correctness bugs that escaped review, avoid duplicate reports for memory-tracked bugs, and only fix/open a PR for a concrete critical issue.
+
+### Verdict / outcome
+**PASS / no new critical bug found.** Automation memory entries PR #122 and PR #29 were checked and both remain **OPEN**, so no memory cleanup was needed and no duplicate PR was opened. The open PR list was also reviewed for existing critical-bug fixes (#28-#31, #40, #99-#133 all still open), and the diff from the prior bug-scan tip `c1a03a7` to current HEAD contains no functional file changes. There were no new behavioral changes on main to trace for data loss, crashes, security holes, or significant user-facing breakage.
+
+### Known duplicates still awaiting review
+- Existing memory entries remain open: PR #122 (`sync-congress-votes` legacy vote preservation) and PR #29 (`refresh-migrated-profile-votes` shallow snapshot preservation).
+- Additional known critical-bug PRs remain open in GitHub (#28-#31, #40, #99-#133); this run did not re-report any of those bug classes.
+
+### Commits
+- Pending docs commit for this handoff entry.
+
+### Commands run (this session)
+- Automation memory read (`MEMORIES.md`) -> two entries: PR #122 open, PR #29 open.
+- `git status --short && git log --oneline --decorate --date=short --pretty=format:'%h %ad %s' -30` -> recent history scoped; latest main commit before this log was `c1a03a7`.
+- `git show --stat --summary --find-renames c1a03a7`, `git show --stat --summary --find-renames 721bdcd`, `git show --stat --summary --find-renames 32e31ee` -> recent commits only changed `docs/workflows/AGENT_HANDOFF_LOG.md`.
+- `git log --since='2026-11-20T00:00:00Z' --name-status --pretty=format:'COMMIT %h %ad %s' --date=short` -> only handoff-log edits since Nov 20.
+- GitHub PR checks via Cursor GitHub tools -> memory PRs #122 and #29 are `open`.
+- GitHub open PR listing summarized with `node -e ...` -> existing critical-bug PRs #28-#31, #40, #99-#133 remain open.
+- `git status --short --branch && git rev-parse --abbrev-ref HEAD && git rev-parse --short HEAD && git diff --stat c1a03a7..HEAD -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**' && git diff --name-status c1a03a7..HEAD -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**'` -> branch `main`, HEAD `c1a03a7`, no functional diff.
+
+### Files touched
+| Path | Action | What changed |
+|---|---|---|
+| `docs/workflows/AGENT_HANDOFF_LOG.md` | modified | Added this automation scan entry |
+
+### Acceptance evidence
+- Memory duplicate check: PR #122 and PR #29 both returned `OPEN`.
+- Open PR duplicate check: existing critical-bug PRs #28-#31, #40, and #99-#133 all remain open.
+- Functional diff check: `git diff --name-status c1a03a7..HEAD -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**'` returned no paths.
+- No tests were run because no application, data, guard, workflow, or generated-data code changed in the scanned range.
+
+### Open / next
+- Review/merge or otherwise resolve the existing open critical-bug PRs before re-reporting those bug classes.
+- No new bug-fix PR was opened by this automation run.
+
+## Confront Claude — paste to Claude Code
+
+**Deep bug scan:** no new critical bug found; memory PRs #122/#29 checked and still OPEN; broader open PR list confirms existing critical-bug PRs #28-#31/#40/#99-#133 remain awaiting review, so no duplicate PR opened. **Evidence:** `c1a03a7..HEAD` has no functional diff after excluding `docs/workflows/AGENT_HANDOFF_LOG.md` and `docs/archive/**`. **Open gate:** no new STAGE THREE review is requested for a bug-fix PR from this run; existing PRs remain awaiting review.
+
+---
+
 ## HANDOFF 2026-12-12 — DEEP BUG-FINDING AUTOMATION (NO NEW CRITICAL BUG)
 
 **From:** Cursor automation · **To:** Claude · **Verdict:** PASS (no new critical bug found) · no functional commits since prior scan
