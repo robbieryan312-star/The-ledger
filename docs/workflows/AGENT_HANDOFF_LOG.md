@@ -10,6 +10,60 @@ block in this file (see `docs/CURSOR_IMPLEMENTATION_MANUAL.md` §9) — owner fo
 
 ---
 
+## HANDOFF 2026-12-14 — DEEP BUG-FINDING AUTOMATION (NATIONAL VOTES PRESERVE FIX)
+
+**From:** Cursor automation · **To:** Claude · **Verdict:** BUG FIX READY FOR REVIEW · PR pending/opened from branch `cursor/preserve-national-votes-on-fetch-failure`
+**Current state:** `cursor/preserve-national-votes-on-fetch-failure` · pre-fix HEAD `cc4b9fa` · tree dirty before commit with scoped code/test/log changes · known pre-existing guard red: `approvedSourceMatrixGuard` criterion A
+
+### Objective
+Inspect recent commits for high-severity correctness bugs, avoid duplicate reports from automation memory, and fix only a concrete critical issue.
+
+### Verdict / outcome
+**FAILURE FOUND / FIX IMPLEMENTED.** `scripts/sync-votes-national.ts` force-replaced member vote rows during `--full` / `--full-depth` refreshes even when the member's chamber had recorded fetch failures. A transient House/Senate outage could therefore overwrite committed vote rows with empty or shallower fresh rows, silently degrading Voting Record and downstream Said-Did data. The fix preserves the prior row when a force refresh sees a chamber fetch failure and the fresh row is shallower than the committed row.
+
+### Known duplicates still awaiting review
+- Existing automation-memory entries remain open and were not duplicated: PR #122 (`sync-congress-votes` legacy vote preservation) and PR #29 (`refresh-migrated-profile-votes` shallow snapshot preservation).
+- Known unrelated build gate remains red and is already tracked by PR #99: `approvedSourceMatrixGuard` finds contiguous `votesmart` tokens in `.claude/rules/*`.
+
+### Commits
+- Pending commit for this fix and handoff entry.
+
+### Commands run (this session)
+- Automation memory read (`MEMORIES.md`) -> PR #122 open, PR #29 open.
+- GitHub PR checks via Cursor GitHub tools -> memory PRs #122 and #29 are `open`.
+- `git log --since='2026-07-20' --pretty=format:'%h %ad %s' --date=short --name-only` -> recent functional commit map reviewed.
+- `git show --stat --oneline --find-renames d137a12 db23b39 d36f4a9 cc916da a739765 be6f0a9` -> high-risk recent code/data commit stats reviewed.
+- `git log --pretty=format:'%h %ad %s' --date=short -- scripts/sync-votes-national.ts scripts/__tests__/*votes*` -> national vote sync history reviewed.
+- `if [ ! -d node_modules ]; then npm install; fi; npx tsx --test scripts/__tests__/nationalVotesPreserve.test.ts` -> exit 0; new regression test passed (5/5).
+- `npm run test:typecheck && npm run test:source-integrity` -> exit 1; typecheck passed, source-integrity failed on known `approvedSourceMatrixGuard` `votesmart` token issue in `.claude/rules/*`.
+- `npm run build` -> exit 1; prebuild reached the same known `approvedSourceMatrixGuard` failure.
+- `git status --short && git diff -- scripts/sync-votes-national.ts scripts/lib/nationalVotesPreserve.ts scripts/__tests__/nationalVotesPreserve.test.ts package.json && git diff -- package-lock.json | wc -l` -> scoped diff confirmed, package-lock unchanged.
+
+### Files touched
+| Path | Action | What changed |
+|---|---|---|
+| `scripts/sync-votes-national.ts` | modified | Preserves prior national vote row on failed force refresh when fresh data is shallower |
+| `scripts/lib/nationalVotesPreserve.ts` | added | Pure predicate for the preserve-vs-replace decision |
+| `scripts/__tests__/nationalVotesPreserve.test.ts` | added | Regression coverage for full/full-depth failed-refresh data-loss cases |
+| `package.json` | modified | Runs the new regression under `test:source-integrity` |
+| `docs/workflows/AGENT_HANDOFF_LOG.md` | modified | Added this handoff entry |
+
+### Acceptance evidence
+- Targeted regression: `npx tsx --test scripts/__tests__/nationalVotesPreserve.test.ts` passed 5/5.
+- TypeScript: `npm run test:typecheck` passed as part of the combined command before source-integrity ran.
+- Full source-integrity/build status: blocked by known PR #99 guard failure, not this patch:
+  `dead-source token "votesmart" found outside history exempts: .claude/rules/CLAUDE_CODE_OPERATING_MANUAL.md:2; .claude/rules/CLAUDE_OWNER_DIRECTIVES.md:1`.
+
+### Open / next
+- Claude review should focus on the force-refresh preservation condition and whether any additional per-chamber failure metadata is needed.
+- Review/merge or otherwise resolve PR #99 before expecting `npm run build` to be green on main.
+
+## Confront Claude — paste to Claude Code
+
+**STAGE THREE request:** Review the national vote preservation fix on `cursor/preserve-national-votes-on-fetch-failure`. **Bug:** `sync-votes-national -- --full` / `--full-depth` could overwrite prior good member vote rows with empty/shallower rows when that member's chamber recorded fetch failures. **Fix:** preserve the prior row when `forceReplace && chamberFetchFailed && priorCount > freshCount`; regression tests cover full, full-depth, incremental, healthy replacement, and equal-depth failure cases. **Evidence:** targeted test passes 5/5; typecheck passes; full source-integrity/build remain blocked by existing PR #99 `votesmart` token guard failure in `.claude/rules/*`.
+
+---
+
 ## HANDOFF 2026-12-13 — DEEP BUG-FINDING AUTOMATION (NO NEW CRITICAL BUG)
 
 **From:** Cursor automation · **To:** Claude · **Verdict:** PASS (no new critical bug found) · no functional commits since prior scan

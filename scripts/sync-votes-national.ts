@@ -49,6 +49,7 @@ import {
 import { loadCheckpoint, saveCheckpoint } from './lib/resilientFetch';
 import { buildSyncSummary, emitSyncSummary } from './lib/syncKernel';
 import { DATA_NATIONAL_VOTES_DIR, NATIONAL_VOTES_FILE, PROJECT_ROOT } from './lib/dataPaths';
+import { shouldPreservePriorVoteRow } from './lib/nationalVotesPreserve';
 
 const projectRoot = PROJECT_ROOT;
 const OUT_DIR = DATA_NATIONAL_VOTES_DIR;
@@ -544,13 +545,32 @@ async function main(): Promise<void> {
       byBioguideId[leg.bioguideId] = priorEntry as typeof byBioguideId[string];
       continue;
     }
+    const forceReplace = IS_FULL || IS_FULL_DEPTH;
+    const chamberFetchFailed = fetchFailures.some((f) => f.chamber === leg.chamber);
     const freshHouse = houseVotes.get(leg.bioguideId) ?? [];
     const freshSenate = senateVotes.get(leg.bioguideId) ?? [];
     const freshVotes = [...freshHouse, ...freshSenate];
 
-    // Merge with existing in incremental mode
+    // Merge with existing in incremental mode. In force-replace mode, a chamber
+    // fetch failure is not verified absence; keep prior good rows if the fresh
+    // result regressed in depth.
     const existingVotes = existing?.byBioguideId?.[leg.bioguideId]?.votes ?? [];
-    const forceReplace = IS_FULL || IS_FULL_DEPTH;
+    if (
+      priorEntry &&
+      shouldPreservePriorVoteRow({
+        forceReplace,
+        chamberFetchFailed,
+        priorCount,
+        freshCount: freshVotes.length,
+      })
+    ) {
+      byBioguideId[leg.bioguideId] = priorEntry as typeof byBioguideId[string];
+      console.log(
+        `  PRESERVE ${leg.bioguideId} (${leg.name}): ${leg.chamber} fetch failed; kept ${priorCount} prior vote(s) over ${freshVotes.length} fresh`,
+      );
+      continue;
+    }
+
     const votes = forceReplace
       ? freshVotes.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, VOTES_PER_MEMBER)
       : mergeVoteLists(existingVotes, freshVotes);
@@ -571,7 +591,6 @@ async function main(): Promise<void> {
       source: leg.chamber === 'senate' ? SENATE_GOV_SOURCE : CONGRESS_GOV_SOURCE,
       asOf,
     };
-    const chamberFetchFailed = fetchFailures.some((f) => f.chamber === leg.chamber);
     if (!chamberFetchFailed || votes.length >= (IS_FULL_DEPTH ? 1 : VOTES_PER_MEMBER)) {
       checkpoint[leg.bioguideId] = true;
       await saveCheckpoint(CHECKPOINT_FILE, checkpoint);
