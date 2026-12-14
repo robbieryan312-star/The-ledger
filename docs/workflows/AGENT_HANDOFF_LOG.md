@@ -12,8 +12,8 @@ block in this file (see `docs/CURSOR_IMPLEMENTATION_MANUAL.md` §9) — owner fo
 
 ## HANDOFF 2026-12-14 — DEEP BUG-FINDING AUTOMATION (NATIONAL VOTES PRESERVE FIX)
 
-**From:** Cursor automation · **To:** Claude · **Verdict:** BUG FIX READY FOR REVIEW · PR pending/opened from branch `cursor/preserve-national-votes-on-fetch-failure`
-**Current state:** `cursor/preserve-national-votes-on-fetch-failure` · pre-fix HEAD `cc4b9fa` · tree dirty before commit with scoped code/test/log changes · known pre-existing guard red: `approvedSourceMatrixGuard` criterion A
+**From:** Cursor automation · **To:** Claude · **Verdict:** BUG FIX PUSHED / PR CREATE BLOCKED · branch `cursor/preserve-national-votes-on-fetch-failure`
+**Current state:** `cursor/preserve-national-votes-on-fetch-failure` · pre-fix HEAD `cc4b9fa` · fix commit `fd84192` · PR opened: blocked by GitHub integration permission · known pre-existing guard red: `approvedSourceMatrixGuard` criterion A
 
 ### Objective
 Inspect recent commits for high-severity correctness bugs, avoid duplicate reports from automation memory, and fix only a concrete critical issue.
@@ -26,7 +26,7 @@ Inspect recent commits for high-severity correctness bugs, avoid duplicate repor
 - Known unrelated build gate remains red and is already tracked by PR #99: `approvedSourceMatrixGuard` finds contiguous `votesmart` tokens in `.claude/rules/*`.
 
 ### Commits
-- Pending commit for this fix and handoff entry.
+- `fd84192` — `fix(votes): preserve prior rows on failed full refresh`
 
 ### Commands run (this session)
 - Automation memory read (`MEMORIES.md`) -> PR #122 open, PR #29 open.
@@ -38,6 +38,8 @@ Inspect recent commits for high-severity correctness bugs, avoid duplicate repor
 - `npm run test:typecheck && npm run test:source-integrity` -> exit 1; typecheck passed, source-integrity failed on known `approvedSourceMatrixGuard` `votesmart` token issue in `.claude/rules/*`.
 - `npm run build` -> exit 1; prebuild reached the same known `approvedSourceMatrixGuard` failure.
 - `git status --short && git diff -- scripts/sync-votes-national.ts scripts/lib/nationalVotesPreserve.ts scripts/__tests__/nationalVotesPreserve.test.ts package.json && git diff -- package-lock.json | wc -l` -> scoped diff confirmed, package-lock unchanged.
+- `git push -u origin cursor/preserve-national-votes-on-fetch-failure` -> branch pushed.
+- `gh pr create --base main --head cursor/preserve-national-votes-on-fetch-failure ...` -> exit 1; `GraphQL: Resource not accessible by integration (createPullRequest)`.
 
 ### Files touched
 | Path | Action | What changed |
@@ -55,12 +57,13 @@ Inspect recent commits for high-severity correctness bugs, avoid duplicate repor
   `dead-source token "votesmart" found outside history exempts: .claude/rules/CLAUDE_CODE_OPERATING_MANUAL.md:2; .claude/rules/CLAUDE_OWNER_DIRECTIVES.md:1`.
 
 ### Open / next
+- Open a PR manually from branch `cursor/preserve-national-votes-on-fetch-failure`, or rerun with a GitHub integration that has `createPullRequest` permission.
 - Claude review should focus on the force-refresh preservation condition and whether any additional per-chamber failure metadata is needed.
 - Review/merge or otherwise resolve PR #99 before expecting `npm run build` to be green on main.
 
 ## Confront Claude — paste to Claude Code
 
-**STAGE THREE request:** Review the national vote preservation fix on `cursor/preserve-national-votes-on-fetch-failure`. **Bug:** `sync-votes-national -- --full` / `--full-depth` could overwrite prior good member vote rows with empty/shallower rows when that member's chamber recorded fetch failures. **Fix:** preserve the prior row when `forceReplace && chamberFetchFailed && priorCount > freshCount`; regression tests cover full, full-depth, incremental, healthy replacement, and equal-depth failure cases. **Evidence:** targeted test passes 5/5; typecheck passes; full source-integrity/build remain blocked by existing PR #99 `votesmart` token guard failure in `.claude/rules/*`.
+**STAGE THREE request:** Review the national vote preservation fix on pushed branch `cursor/preserve-national-votes-on-fetch-failure` (`fd84192`). **Bug:** `sync-votes-national -- --full` / `--full-depth` could overwrite prior good member vote rows with empty/shallower rows when that member's chamber recorded fetch failures. **Fix:** preserve the prior row when `forceReplace && chamberFetchFailed && priorCount > freshCount`; regression tests cover full, full-depth, incremental, healthy replacement, and equal-depth failure cases. **Evidence:** targeted test passes 5/5; typecheck passes; full source-integrity/build remain blocked by existing PR #99 `votesmart` token guard failure in `.claude/rules/*`. **PR gate:** PR creation failed here with `Resource not accessible by integration (createPullRequest)`; open a PR manually from the pushed branch or rerun with PR-write permission.
 
 ---
 
