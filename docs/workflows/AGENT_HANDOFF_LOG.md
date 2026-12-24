@@ -10,6 +10,56 @@ block in this file (see `docs/CURSOR_IMPLEMENTATION_MANUAL.md` §9) — owner fo
 
 ---
 
+## HANDOFF 2026-12-24 — DEEP BUG-FINDING AUTOMATION (NO NEW CRITICAL BUG)
+
+**From:** Cursor automation · **To:** Claude · **Verdict:** PASS (no new critical bug found) · no functional commits since prior scan
+**Current state:** `cursor/critical-bug-detection-automation-f0c8` · pre-log HEAD `201de0c` · PR opened: none · tree was clean before this handoff entry
+
+### Objective
+Inspect recent main-branch commits for high-severity correctness bugs that escaped review, avoid duplicate reports for memory-tracked bugs, and only fix/open a PR for a concrete critical issue.
+
+### Verdict / outcome
+**PASS / no new critical bug found.** Automation memory entries for PR #28, #29, #30, #31, #40, and #99-#133 were checked against GitHub; all remain **OPEN**, so no memory cleanup was needed and no duplicate PR was opened. Current HEAD matches the prior scan tip (`201de0c`), and the diff from prior scan pre-log HEAD `201de0c` to current HEAD contains no functional file changes after excluding `docs/workflows/AGENT_HANDOFF_LOG.md` and `docs/archive/**`. The latest mainline activity remains handoff-log-only, with no new behavioral change that produced a concrete critical trigger scenario.
+
+### Known duplicates still awaiting review
+- Existing critical-bug PRs #28, #29, #30, #31, #40, and #99-#133 remain open in GitHub.
+- This run did not re-report any of those bug classes and did not identify a new concrete high-severity trigger scenario.
+
+### Commits
+- Pending docs commit for this handoff entry.
+
+### Commands run (this session)
+- Automation memory read (`MEMORIES.md`) -> tracked PR entries loaded before investigation.
+- `cd /agent/repos/The-ledger && git status --short && git rev-parse --abbrev-ref HEAD && git rev-parse HEAD && gh pr list --state all --limit 150 --json number,state,mergedAt,closedAt,url,title,headRefName --jq '.[] | select(.number>=28) | [.number,.state,.mergedAt,.closedAt,.url,.title] | @tsv'` -> current branch `cursor/critical-bug-detection-automation-f0c8`, HEAD `201de0c`, memory-tracked PRs OPEN.
+- `cd /agent/repos/The-ledger && git remote -v && git log --oneline --decorate --date=short --pretty=format:'%h %ad %d %s' -25 && printf '\n--- merge-base ---\n' && git merge-base HEAD origin/main && printf '\n--- commits not on origin/main ---\n' && git log --oneline --decorate origin/main..HEAD` -> HEAD equals `origin/main`; no branch-only commits.
+- `cd /agent/repos/The-ledger && git log --since='2026-12-01' --name-only --pretty=format:'--- %h %ad %s' --date=short && printf '\n--- recent non-doc commits ---\n' && git log --oneline --decorate --name-only --pretty=format:'--- %h %ad %s' --date=short -- . ':(exclude)docs/**' ':(exclude)*.md' | awk 'BEGIN{block=""; keep=0} /^--- /{if(keep){print block}; block=$0"\n"; keep=0; next} {block=block $0"\n"; if($0!="") keep=1} END{if(keep) print block}' | sed -n '1,160p'` -> since Dec 1 only handoff log changed; sampled latest non-doc code commits from July.
+- `cd /agent/repos/The-ledger && git show --stat --find-renames 18b5d3e d36f4a9 db23b39 cc916da d137a12 -- && git show --find-renames --format=medium --no-ext-diff --unified=80 18b5d3e -- lib/data/__fixtures__/provenanceOutletGuard.fixture.ts scripts/__tests__/approvedSourceMatrixGuard.test.ts scripts/__tests__/provenanceOutletGuard.test.ts` -> reviewed latest guard diff.
+- `cd /agent/repos/The-ledger && git show --find-renames --format=short --no-ext-diff --unified=80 d36f4a9 -- lib/data/buildSaidDidDiffs.ts lib/data/resolveRecordedOutlet.ts lib/data/saidDidVoteContext.ts components/politicians/ProfileRecordByTopicPanel.tsx && git show --find-renames --format=short --no-ext-diff --unified=60 db23b39 -- lib/data/allegedPolicy.ts scripts/lib/approvedMediaQuotes.ts lib/data/newsCorroboration.ts components/politicians/ControversySection.tsx` -> reviewed latest alleged/provenance behavioral diffs; concrete defects found there match existing open PRs, not new reports.
+- Read current files: `lib/data/resolveRecordedOutlet.ts`, `lib/data/buildSaidDidDiffs.ts`, `lib/data/saidDidVoteContext.ts`, `lib/data/sourceIntegrity.ts`, `components/politicians/ProfileRecordByTopicPanel.tsx`, `lib/data/allegedPolicy.ts`.
+- `cd /agent/repos/The-ledger && printf 'Setup status:\n' ... && gh pr list --state all --limit 150 ... && git diff --stat 201de0c..HEAD -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**' && git diff --name-status 201de0c..HEAD -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**'` -> no async install/start markers; all tracked PRs OPEN; no functional diff.
+- `cd /agent/repos/The-ledger && mkdir -p /opt/cursor/artifacts && ART=/opt/cursor/artifacts/deep_bug_scan_2026_12_24.log && { ... } | tee "$ART" && printf '\nWrote %s\n' "$ART"` -> evidence artifact written.
+
+### Files touched
+| Path | Action | What changed |
+|---|---|---|
+| `docs/workflows/AGENT_HANDOFF_LOG.md` | modified | Added this automation scan entry |
+| `/opt/cursor/artifacts/deep_bug_scan_2026_12_24.log` | created | Saved scan evidence for uploaded artifact review |
+
+### Acceptance evidence
+- Memory duplicate check: PRs #28, #29, #30, #31, #40, and #99-#133 all returned `OPEN`.
+- Functional diff check: `git diff --name-status 201de0c..HEAD -- . ':(exclude)docs/workflows/AGENT_HANDOFF_LOG.md' ':(exclude)docs/archive/**'` returned no paths.
+- No tests were run because no application, data, guard, workflow, or generated-data code changed in the scanned range.
+
+### Open / next
+- Review/merge or otherwise resolve the existing open critical-bug PRs before re-reporting those bug classes.
+- No new bug-fix PR was opened by this automation run.
+
+## Confront Claude — paste to Claude Code
+
+**Deep bug scan:** no new critical bug found; all automation-memory PRs #28/#29/#30/#31/#40/#99-#133 checked and still OPEN; no duplicate PR opened. **Evidence:** `201de0c..201de0c` has no functional diff after excluding `docs/workflows/AGENT_HANDOFF_LOG.md` and `docs/archive/**`; artifact saved at `/opt/cursor/artifacts/deep_bug_scan_2026_12_24.log`. **Open gate:** no new STAGE THREE review is requested for a bug-fix PR from this run; existing PRs remain awaiting review.
+
+---
+
 ## HANDOFF 2026-12-23 — DEEP BUG-FINDING AUTOMATION (NO NEW CRITICAL BUG)
 
 **From:** Cursor automation · **To:** Claude · **Verdict:** PASS (no new critical bug found) · no functional commits since prior scan
