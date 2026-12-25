@@ -26,7 +26,7 @@ Inspect recent main-branch commits for high-severity correctness bugs that escap
 - This run did not re-report any of those bug classes and did not identify a new concrete high-severity trigger scenario.
 
 ### Commits
-- Pending docs commit for this handoff entry.
+- `ea5c326` — docs(handoff): record Dec 25 deep bug scan
 
 ### Commands run (this session)
 - Automation memory read (`MEMORIES.md`) -> tracked PR entries loaded before investigation.
